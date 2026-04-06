@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wordwear — 言葉を纏う</title>
+  <style>
+    :root {
+      --bg: #0b0b14;
+      --surface: #13131f;
+      --surface2: #1a1a2e;
+      --border: #2a2a45;
+      --accent: #a78bfa;
+      --accent2: #f472b6;
+      --accent-glow: rgba(167, 139, 250, 0.15);
+      --text: #e2e2f0;
+      --text-muted: #7070a0;
+      --text-dim: #4a4a70;
+      --success: #34d399;
+      --error: #f87171;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* ── Header ── */
+    header {
+      text-align: center;
+      padding: 3rem 1rem 2rem;
+      position: relative;
+    }
+
+    .logo {
+      font-size: clamp(2.5rem, 6vw, 4rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+    }
+
+    .logo-ja {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 400;
+      letter-spacing: 0.3em;
+      color: var(--text-muted);
+      margin-top: 0.4rem;
+      -webkit-text-fill-color: var(--text-muted);
+    }
+
+    .tagline {
+      margin-top: 0.8rem;
+      font-size: 0.9rem;
+      color: var(--text-dim);
+      letter-spacing: 0.05em;
+    }
+
+    /* ── Main layout ── */
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 1.25rem 4rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .card-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+
+    /* ── API Key ── */
+    .api-key-row {
+      display: flex;
+      gap: 0.6rem;
+      align-items: center;
+    }
+
+    .api-key-input {
+      flex: 1;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.6rem 1rem;
+      color: var(--text);
+      font-size: 0.9rem;
+      font-family: monospace;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .api-key-input:focus { border-color: var(--accent); }
+    .api-key-input::placeholder { color: var(--text-dim); }
+
+    .api-key-toggle {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 0.6rem 0.8rem;
+      font-size: 1rem;
+      transition: color 0.2s, border-color 0.2s;
+      white-space: nowrap;
+    }
+
+    .api-key-toggle:hover { color: var(--accent); border-color: var(--accent); }
+
+    .api-key-hint {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      margin-top: 0.5rem;
+    }
+
+    /* ── Text input ── */
+    .textarea-wrap { position: relative; }
+
+    textarea {
+      width: 100%;
+      min-height: 140px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      color: var(--text);
+      font-size: 0.95rem;
+      font-family: inherit;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s;
+      line-height: 1.7;
+    }
+
+    textarea:focus { border-color: var(--accent); }
+    textarea::placeholder { color: var(--text-dim); }
+
+    .char-counter {
+      position: absolute;
+      bottom: 0.6rem;
+      right: 0.8rem;
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      pointer-events: none;
+      transition: color 0.2s;
+    }
+
+    .char-counter.warn { color: #fb923c; }
+    .char-counter.over { color: var(--error); }
+
+    /* ── Style grid ── */
+    .style-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 0.6rem;
+    }
+
+    .style-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      cursor: pointer;
+      transition: all 0.18s;
+      text-align: left;
+      color: var(--text-muted);
+    }
+
+    .style-btn:hover {
+      border-color: var(--accent);
+      color: var(--text);
+      background: var(--accent-glow);
+    }
+
+    .style-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-glow);
+      color: var(--text);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .style-icon {
+      font-size: 1.3rem;
+      flex-shrink: 0;
+      width: 1.6rem;
+      text-align: center;
+    }
+
+    .style-name {
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      line-height: 1.3;
+    }
+
+    .style-name-en {
+      display: block;
+      font-size: 0.65rem;
+      color: var(--text-dim);
+      font-weight: 400;
+      margin-top: 1px;
+    }
+
+    /* ── Gender tone ── */
+    .gender-row {
+      display: flex;
+      gap: 0.6rem;
+    }
+
+    .gender-btn {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      cursor: pointer;
+      transition: all 0.18s;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .gender-btn:hover {
+      border-color: var(--accent2);
+      color: var(--text);
+      background: rgba(244, 114, 182, 0.08);
+    }
+
+    .gender-btn.active {
+      border-color: var(--accent2);
+      background: rgba(244, 114, 182, 0.12);
+      color: var(--text);
+      box-shadow: 0 0 0 1px var(--accent2);
+    }
+
+    /* ── Convert button ── */
+    .convert-btn {
+      width: 100%;
+      padding: 1rem;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+      color: white;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .convert-btn:hover:not(:disabled) { opacity: 0.88; transform: translateY(-1px); }
+    .convert-btn:active:not(:disabled) { transform: translateY(0); }
+    .convert-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    .convert-btn .btn-text { display: flex; align-items: center; justify-content: center; gap: 0.5rem; }
+
+    .spinner {
+      display: none;
+      width: 1rem;
+      height: 1rem;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    .convert-btn.loading .spinner { display: block; }
+    .convert-btn.loading .btn-label { display: none; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Output ── */
+    .output-card {
+      display: none;
+    }
+
+    .output-card.visible { display: block; }
+
+    .output-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+
+    .output-meta {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      padding: 0.2rem 0.6rem;
+      border-radius: 100px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .tag.style-tag { border-color: var(--accent); color: var(--accent); }
+    .tag.gender-tag { border-color: var(--accent2); color: var(--accent2); }
+
+    .copy-btn {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 0.4rem 0.8rem;
+      font-size: 0.8rem;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      white-space: nowrap;
+    }
+
+    .copy-btn:hover { color: var(--success); border-color: var(--success); }
+    .copy-btn.copied { color: var(--success); border-color: var(--success); }
+
+    .output-text {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem;
+      font-size: 1.05rem;
+      line-height: 1.9;
+      white-space: pre-wrap;
+      word-break: break-all;
+      min-height: 80px;
+      color: var(--text);
+    }
+
+    .output-text.streaming::after {
+      content: '▋';
+      animation: blink 0.8s step-end infinite;
+      color: var(--accent);
+    }
+
+    @keyframes blink { 50% { opacity: 0; } }
+
+    .error-msg {
+      display: none;
+      background: rgba(248, 113, 113, 0.08);
+      border: 1px solid rgba(248, 113, 113, 0.3);
+      border-radius: 10px;
+      padding: 1rem;
+      color: var(--error);
+      font-size: 0.9rem;
+    }
+
+    .error-msg.visible { display: block; }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--text-dim);
+      font-size: 0.75rem;
+      letter-spacing: 0.05em;
+    }
+
+    @media (max-width: 600px) {
+      .style-grid { grid-template-columns: 1fr 1fr; }
+      .gender-row { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1 class="logo">
+    Wordwear
+    <span class="logo-ja">ワードウェア</span>
+  </h1>
+  <p class="tagline">英語を、あなたのスタイルをまとった日本語へ</p>
+</header>
+
+<main>
+
+  <!-- API Key -->
+  <div class="card" id="apiKeyCard">
+    <div class="card-label">🔑 Anthropic API Key</div>
+    <div class="api-key-row">
+      <input type="password" id="apiKeyInput" class="api-key-input"
+        placeholder="sk-ant-api03-..." spellcheck="false" />
+      <button class="api-key-toggle" id="toggleApiKey" title="表示/非表示">👁</button>
+    </div>
+    <p class="api-key-hint">
+      環境変数 <code>ANTHROPIC_API_KEY</code> が設定済みの場合は入力不要です。
+      入力したキーはブラウザのセッションにのみ保持され、サーバーには送信されるのみでストレージには保存されません。
+    </p>
+  </div>
+
+  <!-- Input -->
+  <div class="card">
+    <div class="card-label">✏️ 英語テキスト</div>
+    <div class="textarea-wrap">
+      <textarea id="inputText" placeholder="Enter English text here…" maxlength="3000"></textarea>
+      <span class="char-counter" id="charCounter">0 / 3000</span>
+    </div>
+  </div>
+
+  <!-- Style -->
+  <div class="card">
+    <div class="card-label">🎨 スタイル</div>
+    <div class="style-grid" id="styleGrid">
+      <button class="style-btn" data-style="bright-friendly">
+        <span class="style-icon">😊</span>
+        <span class="style-name">明るくフレンドリー<span class="style-name-en">Bright & Friendly</span></span>
+      </button>
+      <button class="style-btn" data-style="polite-respectful">
+        <span class="style-icon">🙇</span>
+        <span class="style-name">敬語で丁寧<span class="style-name-en">Polite & Respectful</span></span>
+      </button>
+      <button class="style-btn" data-style="old-pompous">
+        <span class="style-icon">🏛️</span>
+        <span class="style-name">古めかしく尊大<span class="style-name-en">Old-fashioned & Pompous</span></span>
+      </button>
+      <button class="style-btn" data-style="sarcastic">
+        <span class="style-icon">😏</span>
+        <span class="style-name">皮肉屋<span class="style-name-en">Sarcastic</span></span>
+      </button>
+      <button class="style-btn" data-style="poetic-emo">
+        <span class="style-icon">🌸</span>
+        <span class="style-name">詩的エモ<span class="style-name-en">Poetic & Emotional</span></span>
+      </button>
+      <button class="style-btn" data-style="emotional">
+        <span class="style-icon">🔥</span>
+        <span class="style-name">感情全開<span class="style-name-en">All-out Emotions</span></span>
+      </button>
+      <button class="style-btn" data-style="humorous">
+        <span class="style-icon">😂</span>
+        <span class="style-name">ユーモラス<span class="style-name-en">Humorous</span></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Gender tone -->
+  <div class="card">
+    <div class="card-label">💬 ジェンダートーン</div>
+    <div class="gender-row" id="genderRow">
+      <button class="gender-btn" data-gender="feminine">
+        <span>🌷</span> 女性
+      </button>
+      <button class="gender-btn" data-gender="neutral">
+        <span>⚖️</span> 中性
+      </button>
+      <button class="gender-btn" data-gender="masculine">
+        <span>⚡</span> 男性
+      </button>
+    </div>
+  </div>
+
+  <!-- Convert -->
+  <button class="convert-btn" id="convertBtn" disabled>
+    <span class="btn-text">
+      <span class="spinner"></span>
+      <span class="btn-label">✨ 変換する</span>
+    </span>
+  </button>
+
+  <!-- Error -->
+  <div class="error-msg" id="errorMsg"></div>
+
+  <!-- Output -->
+  <div class="card output-card" id="outputCard">
+    <div class="output-header">
+      <div class="output-meta">
+        <span class="tag">🇯🇵 日本語</span>
+        <span class="tag style-tag" id="outputStyleTag"></span>
+        <span class="tag gender-tag" id="outputGenderTag"></span>
+      </div>
+      <button class="copy-btn" id="copyBtn">
+        <span>📋</span> コピー
+      </button>
+    </div>
+    <div class="output-text" id="outputText"></div>
+  </div>
+
+</main>
+
+<footer>Wordwear — Powered by Claude API (claude-opus-4-6)</footer>
+
+<script>
+  const STYLE_LABELS = {
+    'bright-friendly': '明るくフレンドリー',
+    'polite-respectful': '敬語で丁寧',
+    'old-pompous': '古めかしく尊大',
+    'sarcastic': '皮肉屋',
+    'poetic-emo': '詩的エモ',
+    'emotional': '感情全開',
+    'humorous': 'ユーモラス',
+  };
+
+  const GENDER_LABELS = {
+    'feminine': '女性',
+    'neutral': '中性',
+    'masculine': '男性',
+  };
+
+  let selectedStyle = null;
+  let selectedGender = null;
+  let isConverting = false;
+
+  const inputText = document.getElementById('inputText');
+  const charCounter = document.getElementById('charCounter');
+  const convertBtn = document.getElementById('convertBtn');
+  const outputCard = document.getElementById('outputCard');
+  const outputText = document.getElementById('outputText');
+  const errorMsg = document.getElementById('errorMsg');
+  const copyBtn = document.getElementById('copyBtn');
+  const apiKeyInput = document.getElementById('apiKeyInput');
+  const toggleApiKey = document.getElementById('toggleApiKey');
+  const outputStyleTag = document.getElementById('outputStyleTag');
+  const outputGenderTag = document.getElementById('outputGenderTag');
+
+  // ── API key toggle ──
+  toggleApiKey.addEventListener('click', () => {
+    const isHidden = apiKeyInput.type === 'password';
+    apiKeyInput.type = isHidden ? 'text' : 'password';
+    toggleApiKey.textContent = isHidden ? '🙈' : '👁';
+  });
+
+  // ── Character counter ──
+  inputText.addEventListener('input', () => {
+    const len = inputText.value.length;
+    const max = 3000;
+    charCounter.textContent = `${len.toLocaleString()} / ${max.toLocaleString()}`;
+    charCounter.className = 'char-counter' + (len > max * 0.9 ? (len >= max ? ' over' : ' warn') : '');
+    updateConvertBtn();
+  });
+
+  // ── Style selection ──
+  document.getElementById('styleGrid').addEventListener('click', (e) => {
+    const btn = e.target.closest('.style-btn');
+    if (!btn) return;
+    document.querySelectorAll('.style-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedStyle = btn.dataset.style;
+    updateConvertBtn();
+  });
+
+  // ── Gender selection ──
+  document.getElementById('genderRow').addEventListener('click', (e) => {
+    const btn = e.target.closest('.gender-btn');
+    if (!btn) return;
+    document.querySelectorAll('.gender-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedGender = btn.dataset.gender;
+    updateConvertBtn();
+  });
+
+  function updateConvertBtn() {
+    convertBtn.disabled = isConverting
+      || !inputText.value.trim()
+      || !selectedStyle
+      || !selectedGender;
+  }
+
+  // ── Copy ──
+  copyBtn.addEventListener('click', async () => {
+    const text = outputText.textContent;
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      copyBtn.classList.add('copied');
+      copyBtn.innerHTML = '<span>✅</span> コピー済み';
+      setTimeout(() => {
+        copyBtn.classList.remove('copied');
+        copyBtn.innerHTML = '<span>📋</span> コピー';
+      }, 2000);
+    } catch {
+      // fallback
+    }
+  });
+
+  // ── Convert ──
+  convertBtn.addEventListener('click', convert);
+
+  async function convert() {
+    if (isConverting) return;
+
+    const text = inputText.value.trim();
+    if (!text || !selectedStyle || !selectedGender) return;
+
+    isConverting = true;
+    convertBtn.disabled = true;
+    convertBtn.classList.add('loading');
+    outputText.textContent = '';
+    outputText.classList.add('streaming');
+    outputCard.classList.add('visible');
+    outputStyleTag.textContent = STYLE_LABELS[selectedStyle];
+    outputGenderTag.textContent = `${GENDER_LABELS[selectedGender]}`;
+    errorMsg.classList.remove('visible');
+    errorMsg.textContent = '';
+
+    try {
+      const response = await fetch('/api/convert', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          text,
+          style: selectedStyle,
+          genderTone: selectedGender,
+          apiKey: apiKeyInput.value.trim() || undefined,
+        }),
+      });
+
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.error || `HTTP ${response.status}`);
+      }
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop();
+
+        for (const line of lines) {
+          if (!line.startsWith('data: ')) continue;
+          const data = line.slice(6);
+          if (data === '[DONE]') break;
+
+          try {
+            const parsed = JSON.parse(data);
+            if (parsed.error) throw new Error(parsed.error);
+            if (parsed.chunk) outputText.textContent += parsed.chunk;
+          } catch (e) {
+            if (e.message && !e.message.includes('JSON')) throw e;
+          }
+        }
+      }
+    } catch (err) {
+      errorMsg.textContent = '⚠️ ' + err.message;
+      errorMsg.classList.add('visible');
+      if (!outputText.textContent) outputCard.classList.remove('visible');
+    } finally {
+      isConverting = false;
+      outputText.classList.remove('streaming');
+      convertBtn.classList.remove('loading');
+      updateConvertBtn();
+    }
+  }
+</script>
+
+</body>
+</html>
